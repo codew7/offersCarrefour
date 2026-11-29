@@ -7,7 +7,45 @@ hoy en www.carrefour.com.ar y a qué precio.
 
 ---
 
-## Arquitectura (v3 — actual)
+## Radar (v5) — la app nueva
+
+Convive con el verificador (todo lo de abajo sigue vigente). **Se anticipa**: sabe qué
+comprás, barre las ofertas de tus góndolas, Claude decide qué te interesa y lo ves en el
+celular.
+
+```
+investigar.bat → motor/investigar.py → docs/data/radar.json → git push → GitHub Pages (docs/)
+                    │  reusa verificador.py y actualizar_historial.py por import
+                    └─ claude -p (suscripción) clasifica las ofertas
+```
+
+| Archivo | Qué es |
+|---|---|
+| `investigar.bat` | Doble clic: investiga y pregunta "¿Subir al celular?" (commit + push de `docs/data/radar.json`). Acepta `--rapido` (4 góndolas) y `--sin-claude`. |
+| `motor/investigar.py` | Orquesta 6 pasos: historial → perfil → estado de lo tuyo → barrido → precios → curado → publicar. |
+| `motor/perfil.py` | Por producto: veces, `cadaDias` (mediana entre compras, ≥3 compras), `reponerEn`. Pasado el doble del ritmo se deja de avisar. |
+| `motor/barrido.py` | `estado_habituales()` (por productId, saca la subcategoría de `categoriesIds`) y `barrer()` (todas las páginas de cada subcategoría donde compraste, 3 en paralelo). |
+| `motor/precios.py` | Un punto por producto por día en `privado/precios.json` (180 días). Veredicto: `minimo`, `bueno`, `normal`, `falsa` ("subió la lista antes de rebajar"), `nuevo` (<3 puntos). |
+| `motor/curador.py` | `claude -p --model sonnet` con `--tools "" --setting-sources ""` y system prompt propio (~600 tokens de base). Tandas de 150, 3 en paralelo, **caché por productId 21 días** en `privado/cache-claude.json`. Respuesta `[n, interés, "motivo", H]` leída fila por fila con regex. Respaldo sin IA: `heuristica()`. |
+| `motor/publicar.py` | Arma `docs/data/radar.json`. **Es público**: nada de números de pedido, fechas ni montos de pedidos. |
+| `motor/privado/` | En `.gitignore`. `descartes.txt` = ids o palabras que nunca querés ver (los "No me interesa" del celular se copian desde Ajustes). |
+| `docs/` | La webapp (GitHub Pages: rama `main`, carpeta `/docs`). Vanilla JS con módulos, sin build. PWA (`sw.js` red primero). |
+
+Decisiones:
+- **Sólo se clasifican ofertas reales (`enOferta`)**. "Tarjeta Carrefour 15%" está en casi todo
+  el catálogo y no dice nada; el selector de Tarjeta del celular igual la suma a tus habituales.
+- Se publica lo que tiene interés ≥ `UMBRAL_INTERES = 40`. El feed muestra ≥ 60.
+- `docs/js/calc.js` es el port de `leerPromo`, `promoUnitaria`, `medida`, `porMedida`,
+  `linkCarrito` del verificador. Se le agregó el multipack "x6 23.5 grs" a `medida()`.
+- "Rinden más" (ficha) **no compara por unidad**: 12 tapas de empanada no reemplazan 2 de tarta.
+  Los sustitutos sí, porque Claude ya afirmó que son equivalentes.
+- La lista del celular vive en `localStorage["radar.lista"]` con una copia del producto.
+- `?tab=ofertas|lista` y `?abrir=<productId>` abren directo (sirven para probar).
+- Probar a ancho de celular: Chrome headless tiene un mínimo de 500 px; usar un `<iframe>` de 390 px.
+
+---
+
+## Arquitectura (v3 — verificador)
 
 **Python busca, el HTML muestra.** Es un mini servidor local:
 
@@ -33,7 +71,7 @@ que la página. Por eso el problema de CORS desapareció por completo.
 | `ultima-busqueda.json` | **La última búsqueda de cada pantalla**, para no repetirla al volver a abrir. Lo escribe Python solo, al terminar cada búsqueda. Borrarlo a mano equivale a "Descartar". Es también el archivo que se sube al hosting junto al HTML para mirar desde el celular. Ver "Los resultados quedan guardados" y "Modo lectura". |
 | `ultima-busqueda.js` | **El gemelo del anterior**, con el mismo contenido envuelto en `window.ULTIMA_BUSQUEDA = …`. Lo escribe Python al mismo tiempo. Existe sólo porque con doble clic (`file://`) el navegador no deja leer el `.json` pero sí un `<script>`. Ver "Modo lectura". |
 | `actualizar-historial.bat` + `actualizar_historial.py` | **Suma los pedidos nuevos** a `historial-carrefour.json`: abre Carrefour en Brave, espera a que toques el favorito "📥 Historial Carrefour" y toma la descarga. Doble clic. Ver "Pantalla 3 › El actualizador". |
-| `historial-carrefour.json` | **Tu historial de pedidos** de los últimos 12 meses, bajado desde tu cuenta de carrefour.com.ar. Lo lee la pestaña "Lo que compro". Son datos personales: no subirlo al hosting ni a git. Ver "Pantalla 3". |
+| `historial-carrefour.json` | **Tu historial de pedidos** (en `.gitignore`) de los últimos 12 meses, bajado desde tu cuenta de carrefour.com.ar. Lo lee la pestaña "Lo que compro". Son datos personales: no subirlo al hosting ni a git. Ver "Pantalla 3". |
 | `manifest.webmanifest` + `sw.js` + `iconos/` | Lo que hace a la página **instalable en Android** (ícono en la pantalla de inicio). Ver "Instalable en Android". |
 | `CARRITO_OFERTA_JULIO2026.txt` | Lista original de julio 2026. Referencia, no la lee el programa. |
 | `*.pdf` | Comprobantes sueltos, sin relación con esta herramienta. |

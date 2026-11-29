@@ -1,0 +1,11 @@
+# Datos personales: NUNCA al repo (GitHub Pages es publico)
+historial-carrefour.json
+historial-carrefour*.json
+ultima-busqueda.json
+ultima-busqueda.js
+motor/privado/
+
+# Basura de Python / config local
+__pycache__/
+*.pyc
+.claude/settings.local.json
