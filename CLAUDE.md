@@ -45,6 +45,42 @@ Decisiones:
 
 ---
 
+## Comparador Carrefour ↔ Día (opcional)
+
+App paralela: el mismo producto en los dos súper, dónde conviene y un carrito por tienda.
+No modifica el verificador ni el motor del Radar.
+
+```
+comparar-dia.bat → comparador/servidor.py (127.0.0.1:8775) → docs/comparador/ (la misma página en PC y celular)
+                        └─ comparar.py → docs/comparador/data/comparador.json → botón "Publicar" → GitHub Pages
+```
+
+| Archivo | Qué es |
+|---|---|
+| `comparador/tiendas.py` | Las dos tiendas. **Día también es VTEX**: se carga una segunda copia de `verificador.py` y se le cambia `BASE` y `HOST`. |
+| `comparador/comparar.py` | Arma los pares, los parecidos y la búsqueda en ambas. Se puede correr solo (~30 s). |
+| `comparador/servidor.py` | Sirve `docs/` y las acciones de la PC. Rechaza pedidos de otras webs (`_es_local`). |
+| `comparador/privado/equivalencias.json` | Parecidos confirmados o descartados en la PC (en `.gitignore`). |
+| `docs/comparador/cuentas.js` | Todas las cuentas (duelo, promos, envíos, reparto, links). Usa `../js/calc.js`. |
+| `docs/comparador/app.js` | La pantalla. Sin servidor detrás funciona en modo celular. |
+
+- **Par idéntico = mismo código de barras** (`items[].ean`, `fq=alternateIds_Ean:X` repetido). Se excluyen los que
+  empiezan con 2 (internos) y lo que se vende por peso. Si los nombres dicen tamaños distintos, pasa a "Parecidos".
+- **Una tanda puede dar error 500** por azar o por un código: `_tanda()` la parte al medio. Si la tienda está caída,
+  no se escribe nada y quedan los datos anteriores.
+- **El "35%" que destaca Día ya está en `Price`.** Las promos de varias unidades se verificaron contra el carrito real.
+  "Llevando 2 a $1490 c/u" no la reconoce el verificador: la suman `PROMO_FIJA` (Python) y `promoFija()` (JS).
+- En "Mi compra" decide el total **para esa cantidad**, no el precio con promo. Una opción a la que le faltan
+  productos o que no llega al mínimo nunca figura como la más barata.
+- Los envíos los carga el usuario (`localStorage`). Lo confirmado en el celular queda sólo en el celular.
+- `comparador.json` es **público**: del historial sólo lleva cuántas veces se compró cada cosa.
+
+**Desactivar:** interruptor "Comparador con Día" en los Ajustes del Radar (apagado por defecto).
+**Eliminar:** borrar `comparador/`, `docs/comparador/`, `comparar-dia.bat` y el bloque `COMPARADOR DÍA` al final de
+`docs/js/app.js`. Nada más depende de esto.
+
+---
+
 ## Arquitectura (v3 — verificador)
 
 **Python busca, el HTML muestra.** Es un mini servidor local:

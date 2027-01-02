@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-AR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparador Carrefour / Día</title>
+<meta name="description" content="El mismo producto en Carrefour y en Día: dónde conviene comprarlo hoy.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../iconos/icono-192.png">
+<link rel="apple-touch-icon" href="../iconos/icono-apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="comparador.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>Carrefour o Día</h1>
+      <p id="actualizado" class="sub">Cargando…</p>
+    </div>
+    <div class="top-acc">
+      <button class="fchip" id="btnActualizar" hidden>Actualizar</button>
+      <button class="icon-btn" id="btnAjustes" aria-label="Ajustes y envíos"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </div>
+  <div id="avance" class="avance" hidden><i></i><span></span></div>
+</header>
+
+<main id="vista" class="vista"></main>
+
+<nav class="tabbar">
+  <button class="tab on" data-tab="comparar"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Comparar</span></button>
+  <button class="tab" data-tab="parecidos"><svg viewBox="0 0 24 24"><path d="M4 9c3-4 5 2 8-1s5-2 8 0M4 16c3-4 5 2 8-1s5-2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Parecidos</span><b id="badgeParecidos" class="badge" hidden></b></button>
+  <button class="tab" data-tab="compra"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><span>Mi compra</span><b id="badgeCompra" class="badge" hidden></b></button>
+</nav>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-fondo" data-cerrar></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true"><div class="sheet-asa" data-cerrar></div><div id="sheetCuerpo"></div></div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

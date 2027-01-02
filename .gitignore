@@ -4,6 +4,7 @@ historial-carrefour*.json
 ultima-busqueda.json
 ultima-busqueda.js
 motor/privado/
+comparador/privado/
 
 # Basura de Python / config local
 __pycache__/

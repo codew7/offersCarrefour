@@ -451,3 +451,27 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 actualizarBadge();
 cargar();
+
+// ==== COMPARADOR DÍA (opcional) ==== borrar desde acá hasta "FIN COMPARADOR DÍA" para quitarlo.
+// Interruptor en Ajustes, apagado por defecto; prendido, muestra un acceso arriba de todo.
+{
+  const prendido = () => guardado("radar.comparador", false);
+  const acceso = () => {
+    let a = $("#irComparador");
+    if (!prendido()) { if (a) a.remove(); return; }
+    if (a) return;
+    a = document.createElement("a");
+    a.id = "irComparador"; a.className = "btn sec2"; a.href = "comparador/"; a.textContent = "Comparar precios con Día";
+    a.style.cssText = "max-width:688px;margin:12px auto 0;width:calc(100% - 32px)";
+    $("#vista").before(a);
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-comparador]");
+    if (b) { guardar("radar.comparador", !prendido()); b.classList.toggle("on", prendido()); acceso(); return; }
+    const caja = $("#sheetCuerpo [data-tema]") && !$("#sheetCuerpo [data-comparador]") && $("#sheetCuerpo .bloque");
+    if (caja) caja.insertAdjacentHTML("beforeend", `<div class="ajuste"><p>Comparador con Día<small>Muestra un acceso para comparar precios con Supermercados Día.</small></p>
+      <button class="switch${prendido() ? " on" : ""}" data-comparador aria-label="Comparador con Día"></button></div>`);
+  });
+  acceso();
+}
+// ==== FIN COMPARADOR DÍA ====
